@@ -1,0 +1,11 @@
+{
+  "name": "numberless",
+  "version": "1.0.0",
+  "description": "Scan WhatsApp Cloud API webhook code for spots that break when a customer uses a WhatsApp username (BSUID).",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

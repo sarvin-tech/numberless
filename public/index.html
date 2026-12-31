@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numberless: is your WhatsApp bot ready for customers with no phone number?</title>
+<meta name="description" content="Paste your WhatsApp Cloud API webhook code. Numberless points to the lines that break when a customer uses a WhatsApp username (BSUID). Free, runs in your browser, nothing is uploaded.">
+<link rel="canonical" href="https://numberless-check.vercel.app/">
+<meta property="og:title" content="Numberless: will your WhatsApp bot ghost username users?">
+<meta property="og:description" content="Paste your webhook code. See the lines that break when a customer has a WhatsApp username and no phone number in the payload.">
+<meta property="og:image" content="https://numberless-check.vercel.app/og.png">
+<meta property="og:url" content="https://numberless-check.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0d0f0e;--panel:#151917;--line:#262d29;--ink:#eef3ef;--mute:#9aa69f;--green:#25d366;--lime:#c6ff4a;--red:#ff5b4f;--amber:#ffb547;--blue:#7cc4ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--lime)}
+code,pre,textarea{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;letter-spacing:-.02em;font-size:19px;color:var(--ink);text-decoration:none}
+.brand svg{width:28px;height:28px}
+.top nav a{color:var(--mute);text-decoration:none;font-size:14px;margin-left:18px}
+.top nav a:hover{color:var(--ink)}
+.hero{padding:44px 0 26px}
+.eyebrow{display:inline-block;font-size:13px;font-weight:600;color:var(--bg);background:var(--lime);padding:4px 10px;border-radius:99px;margin-bottom:18px}
+h1{font-size:clamp(34px,5.6vw,64px);line-height:1.02;letter-spacing:-.035em;margin:0 0 18px;max-width:900px}
+h1 .strike{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:6px;color:var(--mute)}
+.lead{font-size:clamp(17px,2vw,20px);color:var(--mute);max-width:720px;margin:0}
+.lead b{color:var(--ink)}
+.tabs{display:flex;gap:8px;margin:30px 0 0}
+.tab{background:transparent;border:1px solid var(--line);color:var(--mute);padding:10px 16px;border-radius:10px 10px 0 0;font-weight:600;cursor:pointer;font-size:15px}
+.tab[aria-selected=true]{background:var(--panel);color:var(--ink);border-bottom-color:var(--panel)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:0 14px 14px 14px;padding:18px}
+textarea{width:100%;min-height:300px;background:#0a0c0b;color:#d9e6dd;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13.5px;line-height:1.5;resize:vertical;tab-size:2}
+textarea:focus{outline:2px solid var(--green);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.btn{border:0;border-radius:10px;padding:12px 20px;font-weight:700;font-size:15px;cursor:pointer}
+.btn.go{background:var(--green);color:#04210f}
+.btn.go:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+.result{margin-top:22px;display:none}
+.result.show{display:block}
+.score{display:flex;gap:22px;align-items:center;flex-wrap:wrap;padding:20px;border-radius:14px;border:1px solid var(--line);background:#0f1311}
+.dial{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;font-size:40px;font-weight:800;letter-spacing:-.03em;flex:none}
+.dial small{display:block;font-size:12px;font-weight:600;color:var(--mute);text-align:center;margin-top:-6px}
+.v-ghosts .dial{background:conic-gradient(var(--red) calc(var(--s)*1%),#24130f 0)}
+.v-shaky .dial{background:conic-gradient(var(--amber) calc(var(--s)*1%),#2a2110 0)}
+.v-ready .dial{background:conic-gradient(var(--green) calc(var(--s)*1%),#0f2a19 0)}
+.dial span{background:#0f1311;width:92px;height:92px;border-radius:50%;display:grid;place-items:center}
+.verdict{flex:1;min-width:260px}
+.verdict h2{margin:0 0 4px;font-size:28px;letter-spacing:-.02em}
+.v-ghosts .verdict h2{color:var(--red)} .v-shaky .verdict h2{color:var(--amber)} .v-ready .verdict h2{color:var(--green)}
+.verdict p{margin:0;color:var(--mute);max-width:560px}
+.passes{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.passes li{font-size:13px;background:#0f2a19;color:#9ff0bf;border-radius:99px;padding:4px 10px}
+.finding{border:1px solid var(--line);border-left:5px solid var(--mute);border-radius:12px;padding:14px 16px;margin-top:12px;background:#111513}
+.finding.critical{border-left-color:var(--red)} .finding.high{border-left-color:#ff8a3d} .finding.medium{border-left-color:var(--amber)} .finding.low{border-left-color:var(--blue)} .finding.info{border-left-color:#8f8f8f}
+.finding h3{margin:0 0 6px;font-size:17px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sev{font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:800;padding:3px 8px;border-radius:6px;background:#222;color:var(--ink)}
+.critical .sev{background:var(--red);color:#2a0603} .high .sev{background:#ff8a3d;color:#2a1203} .medium .sev{background:var(--amber);color:#2a1a03} .low .sev{background:var(--blue);color:#05213a}
+.finding p{margin:4px 0;color:#c6d1ca;font-size:15px}
+.finding p.fix{color:var(--ink)} .finding p.fix b{color:var(--lime)}
+.lines{margin:8px 0 0;padding:0;list-style:none}
+.lines li{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:12.5px;background:#0a0c0b;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-top:6px;overflow-x:auto;white-space:pre}
+.lines li i{color:var(--mute);font-style:normal;margin-right:10px}
+:not(pre)>code{background:#202723;padding:1px 6px;border-radius:5px;font-size:.92em}
+.kit{margin-top:22px;padding:22px;border-radius:14px;background:linear-gradient(135deg,#123d24,#0f1a14 60%);border:1px solid #1f5a36}
+.kit h3{margin:0 0 6px;font-size:21px;letter-spacing:-.01em}
+.kit p{margin:0 0 14px;color:#cfe6d7}
+.kit .links{display:flex;flex-wrap:wrap;gap:10px}
+.kit .links a{display:inline-block;background:var(--ink);color:#08140d;text-decoration:none;font-weight:700;padding:10px 14px;border-radius:10px;font-size:14px}
+.kit .links a.alt{background:transparent;color:var(--ink);border:1px solid #2f7a4d}
+.promo{display:none;margin-top:12px;font-size:14px;color:var(--lime)}
+.promo.on{display:block}
+pre.out{background:#0a0c0b;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:12.5px;max-height:360px;overflow:auto;margin:10px 0 0}
+.notes{margin:10px 0 0;padding-left:18px;color:#c6d1ca}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:46px 0 10px}
+.fact{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--panel)}
+.fact b{display:block;font-size:22px;letter-spacing:-.02em;margin-bottom:6px}
+.fact p{margin:0;color:var(--mute);font-size:15px}
+section.how{margin:40px 0}
+section.how h2{font-size:28px;letter-spacing:-.02em;margin:0 0 12px}
+section.how ol{color:#c6d1ca;padding-left:20px;max-width:780px}
+section.how li{margin:6px 0}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 40px;color:var(--mute);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--mute)}
+.sr{position:absolute;left:-9999px}
+@media (max-width:600px){.top nav a:not(.gh){display:none}.dial{width:96px;height:96px;font-size:32px}.dial span{width:74px;height:74px}textarea{min-height:240px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/" aria-label="Numberless home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#25d366"/><path d="M9 22V10l14 12V10" fill="none" stroke="#0d0f0e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 26 26 6" stroke="#0d0f0e" stroke-width="2.4" stroke-linecap="round"/></svg>
+      Numberless
+    </a>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="https://sarvinbehyad.com/kits/">WhatsApp kits</a>
+      <a class="gh" href="https://github.com/sarvin-tech/numberless">GitHub</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <span class="eyebrow">Free · runs in your browser · nothing uploaded</span>
+    <h1>Your WhatsApp bot expects a <span class="strike">phone number</span>.<br>Some customers won't send one.</h1>
+    <p class="lead">WhatsApp usernames are rolling out. When a customer uses one, <b><code>from</code> and <code>wa_id</code> can be missing</b> from your webhook. Paste your handler and see which lines break.</p>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-code" aria-selected="true" aria-controls="p-code">Scan my code</button>
+    <button class="tab" role="tab" id="t-payload" aria-selected="false" aria-controls="p-payload">Convert a test payload</button>
+  </div>
+
+  <div class="card" id="p-code" role="tabpanel" aria-labelledby="t-code">
+    <label class="sr" for="code">Webhook code</label>
+    <textarea id="code" spellcheck="false" placeholder="Paste your WhatsApp webhook handler (JavaScript, TypeScript, Python, PHP, Go, SQL schema...)"></textarea>
+    <div class="row">
+      <button class="btn go" id="scan">Scan code</button>
+      <button class="btn ghost" id="example">Try a broken example</button>
+      <span class="small">Checks run on this page. Your code never leaves the browser.</span>
+    </div>
+    <div class="result" id="result" aria-live="polite"></div>
+  </div>
+
+  <div class="card" id="p-payload" role="tabpanel" aria-labelledby="t-payload" hidden>
+    <label class="sr" for="payload">Webhook JSON</label>
+    <textarea id="payload" spellcheck="false" placeholder="Paste a WhatsApp Cloud API webhook body (JSON). You get the same webhook as it would look from a username customer whose number Meta can't share."></textarea>
+    <div class="row">
+      <button class="btn go" id="convert">Make it a username user</button>
+      <button class="btn ghost" id="samplePayload">Load a sample</button>
+      <span class="small">Use the output as a fixture in your tests.</span>
+    </div>
+    <div class="result" id="presult" aria-live="polite"></div>
+  </div>
+
+  <div class="facts">
+    <div class="fact"><b>April 2026</b><p>BSUIDs (<code>user_id</code>, <code>from_user_id</code>) started showing up in every messages webhook.</p></div>
+    <div class="fact"><b>Phone can go missing</b><p>For a username user, the number is only included after a chat or call in the last 30 days or a contact-book entry.</p></div>
+    <div class="fact"><b>July 2026</b><p>The send API accepts <code>recipient</code> with a BSUID, so you can reply without a phone number.</p></div>
+  </div>
+
+  <section class="how" id="how">
+    <h2>What Numberless checks</h2>
+    <ol>
+      <li>Sender read only from <code>messages[].from</code> or <code>contacts[].wa_id</code>, with no <code>from_user_id</code> / <code>user_id</code> anywhere.</li>
+      <li>Delivery statuses matched on <code>recipient_id</code> without <code>recipient_user_id</code>.</li>
+      <li>Replies sent with <code>to</code> only, never with <code>recipient</code>.</li>
+      <li>Customer lookups by phone, phone-format regexes, phone columns that are NOT NULL / UNIQUE / PRIMARY KEY, and IDs parsed as numbers.</li>
+      <li>Empty-string checks (missing fields are now omitted) and authentication templates, which still need a phone number.</li>
+    </ol>
+    <p class="small">It is a fast pattern check, not a compiler: read each finding before you change code. Rules follow Meta's <a href="https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids">business-scoped user IDs documentation</a>. Source and rules are MIT on <a href="https://github.com/sarvin-tech/numberless">GitHub</a>.</p>
+  </section>
+
+  <footer>
+    <span>Numberless by <a href="https://sarvinbehyad.com/">Sarvin Behyad</a> · MIT</span>
+    <span><a href="https://sarvinbehyad.com/kits/">Source code kits</a> · <a href="https://github.com/sarvin-tech/numberless">GitHub</a></span>
+  </footer>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
