@@ -273,26 +273,47 @@ export function analyzePayload(input) {
 // username and whose phone number Meta cannot include.
 export function toUsernameUser(data, username = "jane.doe") {
   const copy = JSON.parse(JSON.stringify(data));
+  // One sample BSUID per phone number, so two customers never share an ID
+  // and a contact, its messages and its statuses still match each other.
+  const byPhone = new Map();
+  const sampleFor = (phone) => {
+    if (phone === undefined || phone === null || phone === "") return SAMPLE_BSUID;
+    const key = String(phone);
+    if (!byPhone.has(key)) {
+      byPhone.set(key, byPhone.size === 0 ? SAMPLE_BSUID : sampleBsuidFromPhone(key));
+    }
+    return byPhone.get(key);
+  };
   walk(copy, (node, path) => {
     const parent = path[path.length - 2];
     if (parent === "contacts") {
-      const bsuid = node.user_id || SAMPLE_BSUID;
+      const bsuid = node.user_id || sampleFor(node.wa_id);
       delete node.wa_id;
       node.user_id = bsuid;
       node.username = node.username || username;
     }
     if (parent === "messages" && ("from" in node || "id" in node)) {
-      const bsuid = node.from_user_id || SAMPLE_BSUID;
+      const bsuid = node.from_user_id || sampleFor(node.from);
       delete node.from;
       node.from_user_id = bsuid;
     }
     if (parent === "statuses") {
-      const bsuid = node.recipient_user_id || SAMPLE_BSUID;
+      const bsuid = node.recipient_user_id || sampleFor(node.recipient_id);
       if (node.recipient_type !== "group") delete node.recipient_id;
       node.recipient_user_id = bsuid;
     }
   });
   return copy;
+}
+
+// A stable, made-up BSUID for a phone number (FNV-1a, 20 digits, "US." prefix).
+function sampleBsuidFromPhone(phone) {
+  let h = 0xcbf29ce484222325n;
+  for (const ch of phone) {
+    h ^= BigInt(ch.charCodeAt(0));
+    h = (h * 0x100000001b3n) & 0xffffffffffffffffn;
+  }
+  return "US." + h.toString().padStart(20, "0");
 }
 
 export const BROKEN_EXAMPLE = `// Express webhook for a WhatsApp booking bot

@@ -145,3 +145,28 @@ test("payload errors are friendly", () => {
   assert.equal(analyzePayload("{nope").ok, false);
   assert.match(analyzePayload("{\"a\":1}").error, /No `messages`/);
 });
+
+test("payload conversion gives each phone number its own sample BSUID", () => {
+  const two = {
+    entry: [{ changes: [{ value: {
+      contacts: [
+        { profile: { name: "A" }, wa_id: "16505551234" },
+        { profile: { name: "B" }, wa_id: "16505559876" },
+      ],
+      messages: [
+        { from: "16505559876", id: "wamid.2", type: "text", text: { body: "hi" } },
+        { from: "16505551234", id: "wamid.1", type: "text", text: { body: "hello" } },
+      ],
+      statuses: [{ id: "wamid.9", status: "delivered", recipient_id: "16505559876" }],
+    } }] }],
+  };
+  const v = toUsernameUser(two).entry[0].changes[0].value;
+  const [a, b] = v.contacts.map((c) => c.user_id);
+  assert.notEqual(a, b, "two customers must not share a BSUID");
+  assert.equal(a, SAMPLE_BSUID);
+  assert.match(b, /^[A-Z]{2}\.[A-Za-z0-9]{1,128}$/);
+  assert.equal(v.messages[0].from_user_id, b, "message matches its contact");
+  assert.equal(v.messages[1].from_user_id, a);
+  assert.equal(v.statuses[0].recipient_user_id, b, "status matches its contact");
+  assert.deepEqual(toUsernameUser(two), toUsernameUser(two), "stable across runs");
+});
