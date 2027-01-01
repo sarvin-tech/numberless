@@ -19,6 +19,21 @@ function md(s) {
   return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 }
 
+const FIX_PAGE = "https://asamentis.com/whatsapp-username-fix/";
+const FIX_BUY = "https://sarvinbh.gumroad.com/l/whatsapp-username-fix";
+
+function fixBlock() {
+  return `
+  <div class="kit fixit">
+    <h3>Want this fixed for you?</h3>
+    <p>Send me your webhook code and I fix every spot that depends on the phone number. Written fix plan $149, or the full fix with tests $390. Fixed price, in writing, no calls.</p>
+    <div class="links">
+      <a href="${FIX_PAGE}">Fixed-price fix →</a>
+      <a class="alt" href="${FIX_BUY}">Order on Gumroad</a>
+    </div>
+  </div>`;
+}
+
 function kitBlock(ready) {
   const head = ready
     ? "Building another WhatsApp bot?"
@@ -70,6 +85,7 @@ function renderScan(r) {
     </div>
     ${warn}
     ${findings}
+    ${v.key === "ready" ? "" : fixBlock()}
     ${kitBlock(v.key === "ready")}`;
   box.classList.add("show");
 }
@@ -88,6 +104,7 @@ function renderPayload(r) {
     <div class="row"><b>Same webhook from a username customer:</b><button class="btn ghost" id="copy">Copy JSON</button></div>
     <pre class="out" id="out">${esc(out)}</pre>
     <p class="small">Send this to your local endpoint. If your bot doesn't answer, it ghosts these customers.</p>
+    ${fixBlock()}
     ${kitBlock(false)}`;
   box.classList.add("show");
   $("copy").onclick = async () => {
